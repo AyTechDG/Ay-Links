@@ -191,13 +191,13 @@
             .filter-dropdown-btn { font-size: 0.85rem; padding: 0.6rem 0.8rem; min-height: 42px; }
             .filter-dropdown-item { font-size: 0.85rem; padding: 0.5rem 0.8rem; }
         }
-        .filter-select, .search-input {
+        .filter-select, .search-input, .source-input, .source-select {
             background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(0, 212, 255, 0.2);
             border-radius: 12px; color: white; padding: 0.7rem 1rem;
             font-family: 'Exo 2', sans-serif; outline: none;
             transition: all 0.3s ease; font-size: 0.95rem; backdrop-filter: blur(5px);
         }
-        .search-input::placeholder { color: rgba(255, 255, 255, 0.4); font-weight: 300; }
+        .search-input::placeholder, .source-input::placeholder { color: rgba(255, 255, 255, 0.4); font-weight: 300; }
         .search-wrapper { position: relative; flex: 1; }
         .search-wrapper .search-icon {
             position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
@@ -274,7 +274,6 @@
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: var(--dark); }
         ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 6px; }
-        /* استایل دکمه رفرش */
         .refresh-btn {
             display: inline-flex; align-items: center; justify-content: center;
             width: 48px; height: 48px; border-radius: 12px;
@@ -290,7 +289,6 @@
         .refresh-btn.spinning svg { animation: spin 0.8s linear infinite; }
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
         .refresh-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        /* وضعیت بارگذاری و خطا */
         .sheet-status {
             text-align: center; padding: 2rem 1rem; color: rgba(255, 255, 255, 0.7);
             grid-column: 1 / -1;
@@ -303,6 +301,25 @@
             text-decoration: underline; cursor: pointer; background: none;
             border: none; font-family: 'Exo 2', sans-serif; font-size: 0.95rem;
         }
+        /* بخش منابع */
+        .source-section {
+            background: rgba(0, 0, 0, 0.3); border-radius: 16px;
+            padding: 1rem; border: 1px solid rgba(108, 0, 255, 0.2);
+            margin-bottom: 1rem;
+        }
+        .source-section .source-title {
+            display: flex; align-items: center; gap: 0.5rem;
+            font-size: 0.9rem; color: var(--secondary); margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        .source-section .source-title i { color: var(--secondary); }
+        .remove-source-btn {
+            background: rgba(255, 77, 109, 0.1); border: 1px solid rgba(255, 77, 109, 0.3);
+            color: #ff8fa3; border-radius: 8px; width: 32px; height: 32px;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease; flex-shrink: 0;
+        }
+        .remove-source-btn:hover { background: rgba(255, 77, 109, 0.25); color: white; }
     </style>
 </head>
 <body>
@@ -367,21 +384,44 @@
                 </div>
             </div>
 
+            <!-- ===== بخش منابع (سورس‌ها) ===== -->
+            <div class="source-section mt-8">
+                <div class="source-title">
+                    <i class="fas fa-database"></i>
+                    <span>منابع داده (Google Sheets)</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3 mb-3">
+                    <input type="text" id="newSourceInput" class="source-input flex-1"
+                        placeholder="لینک گوگل شیت دلخواه را وارد کنید..." />
+                    <button id="addSourceBtn" class="modern-btn" style="padding: 0.7rem 1.2rem;">
+                        <i class="fas fa-plus"></i> افزودن
+                    </button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <select id="sourceSelect" class="source-select flex-1"></select>
+                </div>
+                <div id="sourceError" class="text-sm mt-2" style="color: #ff8fa3; display: none;"></div>
+            </div>
+
             <!-- ===== بخش فیلتر و جستجو ===== -->
-            <div class="filter-section mb-6 mt-8">
+            <div class="filter-section mb-6">
                 <div class="flex flex-col sm:flex-row gap-3">
                     <!-- منوی فیلتر Dropdown -->
                     <div class="filter-dropdown-wrapper w-full sm:w-2/5 relative">
                         <button id="filterDropdownBtn" class="filter-dropdown-btn w-full flex items-center justify-between">
                             <span class="flex items-center gap-2">
                                 <i class="fas fa-filter text-cyan-400"></i>
-                                <span id="selectedFilterLabel">همه</span>
+                                <span id="selectedFilterLabel">لینک‌ها</span>
                             </span>
                             <i class="fas fa-chevron-down transition-transform duration-300" id="dropdownArrow"></i>
                         </button>
                         <div id="filterDropdownMenu" class="filter-dropdown-menu hidden">
-                            <div class="filter-dropdown-item active" data-value="all">
+                            <div class="filter-dropdown-item" data-value="all">
                                 <i class="fas fa-th-list"></i><span>همه</span>
+                                <i class="fas fa-check ml-auto text-cyan-400"></i>
+                            </div>
+                            <div class="filter-dropdown-item active" data-value="links">
+                                <i class="fas fa-link"></i><span>لینک‌ها</span>
                                 <i class="fas fa-check ml-auto text-cyan-400"></i>
                             </div>
                             <div class="filter-dropdown-item" data-value="windows">
@@ -403,15 +443,13 @@
                                 <i class="fas fa-circle" style="color: #6c757d;"></i><span>سایر</span>
                             </div>
                         </div>
-                    </div>
-                    <!-- جستجو -->
+                    </div>                    <!-- جستجو -->
                     <div class="search-wrapper w-full sm:w-3/5 flex gap-2">
                         <div class="relative flex-1">
                             <input type="text" id="searchInput" placeholder="جستجو" class="search-input w-full" />
                             <i class="fas fa-search search-icon"></i>
                         </div>
-                        <!-- دکمه رفرش با SVG داخلی -->
-                        <button id="refreshBtn" class="refresh-btn" title="به‌روزرسانی داده‌ها از شیت" aria-label="رفرش">
+                        <button id="refreshBtn" class="refresh-btn" title="به‌روزرسانی داده‌ها" aria-label="رفرش">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M21 12a9 9 0 1 1-3.5-7.1" />
                                 <polyline points="21 3 21 9 15 9" />
@@ -422,9 +460,7 @@
             </div>
 
             <!-- ===== شبکه دکمه‌ها ===== -->
-            <div id="buttonGrid" class="btn-grid mb-6">
-                <!-- دکمه‌ها توسط جاوااسکریپت رندر می‌شوند -->
-            </div>
+            <div id="buttonGrid" class="btn-grid mb-6"></div>
 
             <div class="mt-8 text-center text-gray-500 text-sm max-w-2xl">
                 <p>اینترفیس هوشمند Ay VPN • مجهز به تکنولوژی یادگیری ماشینی</p>
@@ -450,24 +486,24 @@
 
     <script>
         // ================================================================
-        //  تنظیمات شیت گوگل
+        //  تنظیمات شیت پیش‌فرض
         // ================================================================
-        const SHEET_ID = '1x4ih6aNlyCfghKq8W6hmyAXUXnzzYNmwwMgn9TpznhM';
-        const SHEET_NAME = 'Ay-Links'; // نام تب شیت – در صورت نیاز تغییر دهید
+        const DEFAULT_SHEET_ID = '1x4ih6aNlyCfghKq8W6hmyAXUXnzzYNmwwMgn9TpznhM';
+        const DEFAULT_SHEET_NAME = 'Ay-Links';
+        const DEFAULT_SOURCE_ID = 'default';
+
+        // کلیدهای localStorage
+        const LS_SOURCES_KEY = 'ayvpn_custom_sources_v1';
+        const LS_ACTIVE_SOURCE_KEY = 'ayvpn_active_source_v1';
 
         // ================================================================
-        //  سه لینک ثابت (هاردکد) – همیشه نمایش داده می‌شوند
+        //  سه لینک ثابت (هاردکد) – فقط در «همه» و «لینک‌ها»
         // ================================================================
         const fixedLinks = [
             { type: 'link', name: 'خرید اشتراک', link: 'https://shammay.ir', icon: 'fa-solid fa-cart-shopping' },
             { type: 'link', name: 'کانال تلگرام', link: 'https://t.me/Ay_VPN', icon: 'fa-brands fa-telegram' },
             { type: 'link', name: 'وب‌سایت رسمی', link: 'https://shammay.ir', icon: 'fa-solid fa-globe' }
         ];
-
-        // داده‌های دانلود که از شیت بارگذاری می‌شوند
-        let sheetData = [];
-        let isLoading = false;
-        let loadError = null;
 
         // ================================================================
         //  تم سیستم‌عامل‌ها
@@ -486,20 +522,88 @@
         }
 
         // ================================================================
-        //  خواندن داده‌ها از Google Sheets (رابط GViz)
+        //  استخراج شناسه شیت از لینک گوگل
         // ================================================================
-        async function loadSheetData() {
-            const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}`;
+        function extractSheetId(url) {
+            if (!url) return null;
+            const m = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            return m ? m[1] : null;
+        }
+
+        function extractSheetName(url) {
+            // گزینه gid یا sheet در URL – پیش‌فرض Ay-Links
+            const m = url.match(/[?&]sheet=([^&]+)/);
+            if (m) return decodeURIComponent(m[1]);
+            return DEFAULT_SHEET_NAME;
+        }
+
+        // ================================================================
+        //  مدیریت منابع (localStorage)
+        // ================================================================
+        function loadCustomSources() {
+            try {
+                const raw = localStorage.getItem(LS_SOURCES_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch { return []; }
+        }
+
+        function saveCustomSources(list) {
+            localStorage.setItem(LS_SOURCES_KEY, JSON.stringify(list));
+        }
+
+        function getActiveSource() {
+            return localStorage.getItem(LS_ACTIVE_SOURCE_KEY) || DEFAULT_SOURCE_ID;
+        }
+
+        function setActiveSource(id) {
+            localStorage.setItem(LS_ACTIVE_SOURCE_KEY, id);
+        }
+
+        // منابع ترکیبی: پیش‌فرض + سفارشی
+        function getAllSources() {
+            const custom = loadCustomSources();
+            return [
+                { id: DEFAULT_SOURCE_ID, label: 'پیش‌فرض (Ay-Links)', sheetId: DEFAULT_SHEET_ID, sheetName: DEFAULT_SHEET_NAME, isDefault: true },
+                ...custom
+            ];
+        }
+
+        function renderSourceSelect() {
+            const sel = document.getElementById('sourceSelect');
+            const sources = getAllSources();
+            const active = getActiveSource();
+            sel.innerHTML = '';
+            // گزینه «همه منابع»
+            const allOpt = document.createElement('option');
+            allOpt.value = 'ALL';
+            allOpt.textContent = 'همه منابع';
+            sel.appendChild(allOpt);
+            sources.forEach(src => {
+                const opt = document.createElement('option');
+                opt.value = src.id;
+                opt.textContent = src.label + (src.isDefault ? '' : ' ✕');
+                sel.appendChild(opt);
+            });
+            if (active === 'ALL' || sources.some(s => s.id === active)) {
+                sel.value = active;
+            } else {
+                sel.value = DEFAULT_SOURCE_ID;
+                setActiveSource(DEFAULT_SOURCE_ID);
+            }
+        }
+
+        // ================================================================
+        //  خواندن داده‌ها از یک شیت
+        // ================================================================
+        async function loadSheetData(sheetId, sheetName) {
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName || DEFAULT_SHEET_NAME)}`;
             const res = await fetch(url, { cache: 'no-store' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const text = await res.text();
-            // حذف بسته‌بندی JSONP
             const match = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
             if (!match) throw new Error('فرمت پاسخ نامعتبر است');
             const json = JSON.parse(match[1]);
             const rows = json.table.rows || [];
-
-            // نگاشت ستون‌ها: name, type, os, link, version, description
             return rows.map(row => {
                 const c = row.c || [];
                 const get = i => (c[i] && c[i].v != null) ? String(c[i].v).trim() : '';
@@ -515,7 +619,14 @@
         }
 
         // ================================================================
-        //  رفرش داده‌ها
+        //  وضعیت
+        // ================================================================
+        let sheetData = [];
+        let isLoading = false;
+        let loadError = null;
+
+        // ================================================================
+        //  رفرش داده‌ها از منابع انتخاب‌شده
         // ================================================================
         async function refreshData(showSpinner = true) {
             if (isLoading) return;
@@ -526,11 +637,34 @@
                 refreshBtn.classList.add('spinning');
                 refreshBtn.disabled = true;
             }
-            renderButtons(); // نمایش حالت بارگذاری
+            renderButtons();
             try {
-                sheetData = await loadSheetData();
+                const active = getActiveSource();
+                const sources = getAllSources();
+                let targets = [];
+                if (active === 'ALL') targets = sources;
+                else {
+                    const found = sources.find(s => s.id === active);
+                    targets = found ? [found] : [sources[0]];
+                }
+                // بارگذاری موازی
+                const results = await Promise.allSettled(
+                    targets.map(src => loadSheetData(src.sheetId, src.sheetName))
+                );
+                const merged = [];
+                const errors = [];
+                results.forEach((r, i) => {
+                    if (r.status === 'fulfilled') merged.push(...r.value);
+                    else errors.push(`${targets[i].label}: ${r.reason.message || r.reason}`);
+                });
+                sheetData = merged;
+                if (errors.length && merged.length === 0) {
+                    loadError = errors.join(' | ');
+                } else if (errors.length) {
+                    console.warn('برخی منابع خطا دادند:', errors);
+                }
             } catch (err) {
-                console.error('خطا در بارگذاری شیت:', err);
+                console.error('خطا در بارگذاری:', err);
                 loadError = err.message || 'خطای ناشناخته';
                 sheetData = [];
             } finally {
@@ -579,23 +713,25 @@
         }
 
         // ================================================================
-        //  رندر دکمه‌ها (با فیلتر و جستجو) – باگ فیلتر رفع شد
+        //  رندر دکمه‌ها
+        //  منطق نمایش ۳ لینک ثابت:
+        //    - فیلتر «همه» → لینک‌ها + دانلودها
+        //    - فیلتر «لینک‌ها» → فقط لینک‌های ثابت
+        //    - سایر فیلترها (ویندوز/مک/...) → فقط دانلودهای همان OS
         // ================================================================
         function renderButtons() {
             const grid = document.getElementById('buttonGrid');
             if (!grid) return;
 
-            // حالت بارگذاری اولیه
             if (isLoading && sheetData.length === 0) {
                 grid.innerHTML = `
                     <div class="sheet-status">
                         <i class="fas fa-circle-notch fa-spin"></i>
-                        <span>در حال دریافت داده‌ها از شیت...</span>
+                        <span>در حال دریافت داده‌ها...</span>
                     </div>`;
                 return;
             }
 
-            // حالت خطا
             if (loadError) {
                 grid.innerHTML = `
                     <div class="sheet-status error">
@@ -609,23 +745,27 @@
                 return;
             }
 
-            const filterValue = (document.getElementById('filterOS') || {}).value || 'all';
+            const filterValue = (document.getElementById('filterOS') || {}).value || 'links';
             const searchValue = (document.getElementById('searchInput') || {}).value
                 ? document.getElementById('searchInput').value.toLowerCase().trim()
                 : '';
 
-            // شروع با لینک‌های ثابت (همیشه نمایش داده می‌شوند)
-            let filtered = [...fixedLinks, ...sheetData];
+            let filtered = [];
 
-            // فیلتر سیستم‌عامل: فقط روی آیتم‌های دانلود اعمال شود؛ لینک‌ها همیشه بمانند
-            if (filterValue !== 'all') {
-                filtered = filtered.filter(item => {
-                    if (item.type === 'link') return true; // ← لینک‌ها هرگز فیلتر نمی‌شوند
-                    return String(item.os || '').toLowerCase() === filterValue;
-                });
+            if (filterValue === 'links') {
+                // فقط لینک‌های ثابت
+                filtered = [...fixedLinks];
+            } else if (filterValue === 'all') {
+                // لینک‌ها + همه دانلودها
+                filtered = [...fixedLinks, ...sheetData];
+            } else {
+                // فیلتر OS: فقط دانلودها (لینک‌های ثابت نمایش داده نمی‌شوند)
+                filtered = sheetData.filter(item =>
+                    String(item.os || '').toLowerCase() === filterValue
+                );
             }
 
-            // فیلتر جستجو (هم روی لینک‌ها و هم دانلودها)
+            // جستجو
             if (searchValue) {
                 filtered = filtered.filter(item => {
                     const name = (item.name || '').toLowerCase();
@@ -695,11 +835,10 @@
         const selectedLabel = document.getElementById('selectedFilterLabel');
         const filterItems = document.querySelectorAll('.filter-dropdown-item');
 
-        // المان مخفی filterOS – قبل از اولین renderButtons مقداردهی می‌شود
         const filterOS = document.createElement('input');
         filterOS.type = 'hidden';
         filterOS.id = 'filterOS';
-        filterOS.value = 'all';
+        filterOS.value = 'links'; // پیش‌فرض: لینک‌ها
         document.querySelector('.filter-section').appendChild(filterOS);
 
         dropdownBtn.addEventListener('click', (e) => {
@@ -726,6 +865,47 @@
                 dropdownMenu.classList.add('hidden');
                 dropdownBtn.classList.remove('active');
             });
+        });
+
+        // ================================================================
+        //  مدیریت منابع: افزودن، انتخاب، خطا
+        // ================================================================
+        function showSourceError(msg) {
+            const el = document.getElementById('sourceError');
+            el.textContent = msg;
+            el.style.display = msg ? 'block' : 'none';
+        }
+
+        document.getElementById('addSourceBtn').addEventListener('click', () => {
+            const input = document.getElementById('newSourceInput');
+            const url = input.value.trim();
+            if (!url) { showSourceError('لینک را وارد کنید'); return; }
+            const sheetId = extractSheetId(url);
+            if (!sheetId) { showSourceError('لینک گوگل شیت نامعتبر است'); return; }
+            const sheetName = extractSheetName(url);
+            // بررسی تکراری
+            const all = getAllSources();
+            if (all.some(s => s.sheetId === sheetId && s.sheetName === sheetName)) {
+                showSourceError('این منبع قبلاً اضافه شده است');
+                return;
+            }
+            const custom = loadCustomSources();
+            const id = 'src_' + Date.now();
+            const label = 'منبع ' + (custom.length + 2);
+            custom.push({ id, label, sheetId, sheetName });
+            saveCustomSources(custom);
+            input.value = '';
+            showSourceError('');
+            renderSourceSelect();
+            document.getElementById('sourceSelect').value = id;
+            setActiveSource(id);
+            refreshData(true);
+        });
+
+        document.getElementById('sourceSelect').addEventListener('change', (e) => {
+            setActiveSource(e.target.value);
+            showSourceError('');
+            refreshData(true);
         });
 
         // ================================================================
@@ -761,8 +941,9 @@
         // ================================================================
         //  راه‌اندازی اولیه
         // ================================================================
+        renderSourceSelect();
         refreshData(true);
-        console.log('Ay VPN Loaded - داده‌ها از Google Sheets بارگذاری می‌شوند');
+        console.log('Ay VPN Loaded - منابع چندگانه + فیلتر لینک‌ها');
     </script>
 </body>
 </html>
