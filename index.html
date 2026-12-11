@@ -411,7 +411,7 @@
                         <button id="filterDropdownBtn" class="filter-dropdown-btn w-full flex items-center justify-between">
                             <span class="flex items-center gap-2">
                                 <i class="fas fa-filter text-cyan-400"></i>
-                                <span id="selectedFilterLabel">لینک‌ها</span>
+                                <span id="selectedFilterLabel">AyTech</span>
                             </span>
                             <i class="fas fa-chevron-down transition-transform duration-300" id="dropdownArrow"></i>
                         </button>
@@ -421,7 +421,7 @@
                                 <i class="fas fa-check ml-auto text-cyan-400"></i>
                             </div>
                             <div class="filter-dropdown-item active" data-value="links">
-                                <i class="fas fa-link"></i><span>لینک‌ها</span>
+                                <i class="fas fa-link"></i><span>AyTech</span>
                                 <i class="fas fa-check ml-auto text-cyan-400"></i>
                             </div>
                             <div class="filter-dropdown-item" data-value="windows">
@@ -497,7 +497,7 @@
         const LS_ACTIVE_SOURCE_KEY = 'ayvpn_active_source_v1';
 
         // ================================================================
-        //  سه لینک ثابت (هاردکد) – فقط در «همه» و «لینک‌ها»
+        //  سه لینک ثابت (هاردکد) – فقط در «همه» و «AyTech»
         // ================================================================
         const fixedLinks = [
             { type: 'link', name: 'خرید اشتراک', link: 'https://shammay.ir', icon: 'fa-solid fa-cart-shopping' },
@@ -563,7 +563,7 @@
         function getAllSources() {
             const custom = loadCustomSources();
             return [
-                { id: DEFAULT_SOURCE_ID, label: 'پیش‌فرض (Ay-Links)', sheetId: DEFAULT_SHEET_ID, sheetName: DEFAULT_SHEET_NAME, isDefault: true },
+                { id: DEFAULT_SOURCE_ID, label: 'Ay-Links', sheetId: DEFAULT_SHEET_ID, sheetName: DEFAULT_SHEET_NAME, isDefault: true },
                 ...custom
             ];
         }
@@ -715,8 +715,8 @@
         // ================================================================
         //  رندر دکمه‌ها
         //  منطق نمایش ۳ لینک ثابت:
-        //    - فیلتر «همه» → لینک‌ها + دانلودها
-        //    - فیلتر «لینک‌ها» → فقط لینک‌های ثابت
+        //    - فیلتر «همه» → AyTech + دانلودها
+        //    - فیلتر «AyTech» → فقط لینک‌ها ثابت
         //    - سایر فیلترها (ویندوز/مک/...) → فقط دانلودهای همان OS
         // ================================================================
         function renderButtons() {
@@ -756,7 +756,7 @@
                 // فقط لینک‌های ثابت
                 filtered = [...fixedLinks];
             } else if (filterValue === 'all') {
-                // لینک‌ها + همه دانلودها
+                // AyTech + همه دانلودها
                 filtered = [...fixedLinks, ...sheetData];
             } else {
                 // فیلتر OS: فقط دانلودها (لینک‌های ثابت نمایش داده نمی‌شوند)
@@ -838,7 +838,7 @@
         const filterOS = document.createElement('input');
         filterOS.type = 'hidden';
         filterOS.id = 'filterOS';
-        filterOS.value = 'links'; // پیش‌فرض: لینک‌ها
+        filterOS.value = 'links'; // پیش‌فرض: AyTech
         document.querySelector('.filter-section').appendChild(filterOS);
 
         dropdownBtn.addEventListener('click', (e) => {
@@ -943,7 +943,7 @@
         // ================================================================
         renderSourceSelect();
         refreshData(true);
-        console.log('Ay VPN Loaded - منابع چندگانه + فیلتر لینک‌ها');
+        console.log('Ay VPN Loaded - منابع چندگانه + فیلتر AyTech');
     </script>
 </body>
 </html>
